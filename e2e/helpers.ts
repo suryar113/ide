@@ -120,3 +120,38 @@ export async function setCode(page: Page, text: string) {
 	await page.keyboard.press('ControlOrMeta+a');
 	await page.keyboard.type(text);
 }
+
+/**
+ * Answers requests to the online judge with a successful run that prints "output from the judge".
+ * Running real code would make tests depend on the hosted judge.
+ */
+export async function mockJudge(page: Page) {
+	const compileRequests: { language: string; compiler_options: string }[] = [];
+	await page.route('**/compile-and-execute', async (route) => {
+		compileRequests.push(route.request().postDataJSON().compile);
+		await route.fulfill({
+			json: {
+				compile: {
+					stdout: '',
+					stderr: '',
+					wall_time: '0:00.10',
+					memory_usage: '1000',
+					exit_code: 0,
+					exit_signal: null
+				},
+				execute: {
+					stdout: 'output from the judge',
+					file_output: null,
+					stderr: '',
+					wall_time: '0:00.01',
+					memory_usage: '1000',
+					exit_code: 0,
+					exit_signal: null,
+					verdict: 'accepted',
+					full_output_url: null
+				}
+			}
+		});
+	});
+	return compileRequests;
+}

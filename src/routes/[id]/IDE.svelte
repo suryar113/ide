@@ -55,7 +55,9 @@
 	const fileId = $derived(fileData.id);
 	const userPermission = $derived(computePermission(fileData, firebaseUserId));
 	const isReadOnly = $derived(userPermission === 'READ');
-	const canRunCode = $derived(!isReadOnly && !judgeState.isRunning && inputPaneTab !== 'judge');
+	// Running code doesn't change the file (the output is only shown to whoever ran it), so people
+	// who can only view the file can run it too.
+	const canRunCode = $derived(!judgeState.isRunning && inputPaneTab !== 'judge');
 
 	const runCode = async () => {
 		const code = mainEditor?.getValue();
@@ -227,11 +229,7 @@
 					showLoadingIndicator={judgeState.isRunning}
 					onclick={runCode}
 					disabled={!canRunCode}
-					title={isReadOnly
-						? "You can't run code in a view-only document."
-						: inputPaneTab === 'judge'
-							? 'Switch to the input tab to run code.'
-							: 'Ctrl+Enter'}
+					title={inputPaneTab === 'judge' ? 'Switch to the input tab to run code.' : 'Ctrl+Enter'}
 				/>
 			{/snippet}
 		</IDENavbar>
